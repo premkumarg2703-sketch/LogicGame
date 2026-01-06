@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logic Game</title>
+
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    padding: 15px;
+  }
+
+  .game {
+    background: #111;
+    padding: 20px;
+    width: 100%;
+    max-width: 430px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 0 18px #00bcd4;
+  }
+
+  h2 { color: #00e5ff; }
+
+  .levels button {
+    width: 30%;
+    margin: 5px;
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    background: #00bcd4;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .info {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    font-size: 14px;
+  }
+
+  input {
+    width: 90%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    text-align: center;
+    font-size: 16px;
+  }
+
+  button {
+    margin-top: 10px;
+    padding: 10px;
+    width: 48%;
+    border-radius: 8px;
+    border: none;
+    background: #00bcd4;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .result { margin-top: 10px; font-weight: bold; }
+  .explanation { font-size: 14px; color: #b2ebf2; }
+</style>
+</head>
+
+<body>
+
+<div class="game">
+  <h2>🧠 Logic Game</h2>
+
+  <div class="levels">
+    <button onclick="setLevel('easy')">Easy</button>
+    <button onclick="setLevel('medium')">Medium</button>
+    <button onclick="setLevel('hard')">Hard</button>
+  </div>
+
+  <div class="info">
+    <span>⭐ Score: <span id="score">0</span></span>
+    <span>⏱ <span id="time">20</span>s</span>
+  </div>
+
+  <div id="riddle"></div>
+  <input id="answer" placeholder="One-word answer">
+
+  <div class="buttons">
+    <button onclick="check()">Submit</button>
+    <button onclick="next()">Next</button>
+  </div>
+
+  <div class="result" id="result"></div>
+  <div class="explanation" id="explain"></div>
+</div>
+
+<script>
+const data = {
+  easy: [
+    {q:"Color of sky?", a:"blue", e:"Sky looks blue due to light scattering."},
+    {q:"How many days in week?", a:"seven", e:"There are seven days."},
+    {q:"What do bees make?", a:"honey", e:"Bees produce honey."},
+    {q:"Animal that barks?", a:"dog", e:"Dogs bark."}
+  ],
+  medium: [
+    {q:"What has keys but no locks?", a:"keyboard", e:"Keyboard has keys."},
+    {q:"What has an eye but cannot see?", a:"needle", e:"Needle eye holds thread."},
+    {q:"What runs but never walks?", a:"water", e:"River runs."}
+  ],
+  hard: [
+    {q:"What comes once in minute twice in moment?", a:"m", e:"Letter m appears once and twice."},
+    {q:"What goes up but never down?", a:"age", e:"Age increases only."}
+  ]
+};
+
+let level = "easy";
+let index = 0;
+let score = 0;
+let time = 20;
+let timer;
+
+function setLevel(l) {
+  level = l;
+  index = 0;
+  score = 0;
+  document.getElementById("score").textContent = score;
+  load();
+}
+
+function load() {
+  clearInterval(timer);
+  time = 20;
+  document.getElementById("time").textContent = time;
+  document.getElementById("riddle").textContent = data[level][index].q;
+  document.getElementById("answer").value = "";
+  document.getElementById("result").textContent = "";
+  document.getElementById("explain").textContent = "";
+
+  timer = setInterval(() => {
+    time--;
+    document.getElementById("time").textContent = time;
+    if (time === 0) {
+      clearInterval(timer);
+      showAnswer();
+    }
+  }, 1000);
+}
+
+function check() {
+  let ans = answer.value.trim().toLowerCase();
+  if (ans === data[level][index].a) {
+    score += 10;
+    result.textContent = "✔ Correct";
+  } else {
+    result.textContent = "❌ Incorrect";
+  }
+  document.getElementById("score").textContent = score;
+  showAnswer();
+}
+
+function showAnswer() {
+  explain.textContent = "Explanation: " + data[level][index].e;
+  clearInterval(timer);
+}
+
+function next() {
+  index = (index + 1) % data[level].length;
+  load();
+}
+
+load();
+</script>
+
+</body>
+</html>
